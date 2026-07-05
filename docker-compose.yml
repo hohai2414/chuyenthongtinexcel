@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+      - MAX_UPLOAD_SIZE_MB=10
+    volumes:
+      # Mount cache directories on host to persist downloaded OCR models
+      - paddle_models:/root/.paddleocr
+      - paddle_inference:/root/.paddleinference
+    restart: always
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - OCR_API_URL=http://backend:8000
+    depends_on:
+      - backend
+    restart: always
+
+volumes:
+  paddle_models:
+  paddle_inference:
